@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bag Drift Offers</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #0f0f0f;
+      color: white;
+      text-align: center;
+    }
+
+    .top-bar {
+      padding: 15px;
+      background: #1a1a1a;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+    .id-box {
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 8px 14px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    iframe {
+      width: 100%;
+      height: calc(100vh - 100px);
+      border: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="top-bar">
+    <div class="id-box">
+      Your Bag Drift ID: <strong id="user-id">Loading...</strong>
+    </div>
+    <button id="copy-btn">Copy ID</button>
+    <div style="font-size:12px;opacity:0.7;margin-top:6px;">
+      This ID tracks your progress automatically — no signup needed.
+    </div>
+  </div>
+
+  <div id="offerwall-container"></div>
+
+<script>
+// ===== ID SYSTEM (localStorage + cookie fallback) =====
+function getUserID() {
+  // Try localStorage
+  try {
+    let id = localStorage.getItem("bagdrift_user_id");
+    if (id) return id;
+  } catch (e) {}
+
+  // Try cookie
+  const match = document.cookie.match(/bagdrift_user_id=([^;]+)/);
+  if (match) return match[1];
+
+  // Generate new ID
+  const newID = Math.floor(100000000 + Math.random() * 900000000).toString();
+
+  // Save localStorage
+  try {
+    localStorage.setItem("bagdrift_user_id", newID);
+  } catch (e) {}
+
+  // Save cookie (1 year)
+  document.cookie = "bagdrift_user_id=" + newID + "; path=/; max-age=31536000";
+
+  return newID;
+}
+
+// ===== MAIN LOAD =====
+document.addEventListener("DOMContentLoaded", function () {
+  const userID = getUserID();
+
+  // Display ID
+  document.getElementById("user-id").textContent = userID;
+
+  // Copy button
+  document.getElementById("copy-btn").addEventListener("click", function () {
+    navigator.clipboard.writeText(userID).then(() => {
+      alert("ID copied!");
+    }).catch(() => {
+      alert("Copy failed");
+    });
+  });
+
+  // Build offerwall URL
+  const offerURL = `https://offerwall.moustacheleads.com/offerwall?placement_id=C3BAsDwj55GFy77w&user_id=${encodeURIComponent(userID)}&api_key=EICaSlXnFxIe1fJ1415EHiw1liMst7qo`;
+
+  // Create iframe
+  const iframe = document.createElement("iframe");
+  iframe.src = offerURL;
+  iframe.title = "Bag Drift Offers";
+
+  document.getElementById("offerwall-container").appendChild(iframe);
+
+  console.log("Bag Drift User ID:", userID);
+});
+</script>
+
+</body>
+</html>
